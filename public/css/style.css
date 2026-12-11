@@ -196,7 +196,7 @@ h2 {
 .stats {
     width: 100vw;
     margin-left: calc(50% - 50vw);
-    padding: 26px max(5%, calc((100% - 1250px) / 2));
+    padding: 26px max(5vw, calc((100vw - 1250px) / 2));
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     background: var(--bg2);
@@ -784,6 +784,23 @@ footer small {
 
     .stats b {
         font-size: 1.8rem;
+    }
+
+    .stats div {
+        padding: 0 10px;
+    }
+
+    .stats small {
+        display: block;
+        line-height: 1.3;
+    }
+
+    header small {
+        display: none;
+    }
+
+    .header-link {
+        white-space: nowrap;
     }
 
     .topbar span:nth-child(n+2) {
