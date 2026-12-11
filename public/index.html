@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="theme-color" content="#080b14">
+    <meta name="description" content="Encontre repertórios musicais atualizados para seu paredão. Compre online com PIX ou cartão na Divulga CDs.">
+
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js"></script>
+
+    <title>Divulga CDs | Repertórios Musicais</title>
+</head>
+
+<body>
+
+<header>
+    <a href="/" class="logo-area">
+        <img src="/logo.png" alt="Divulga CDs">
+        <span>
+            <b>DIVULGA CDS</b>
+            <small>A qualidade dos paredões</small>
+        </span>
+    </a>
+
+    <a href="#repertorios" class="header-link">
+        Ver repertórios
+    </a>
+</header>
+
+<main>
+
+    <!-- APRESENTAÇÃO -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <span class="hero-tag">
+                🎵 REPERTÓRIOS MUSICAIS ONLINE
+            </span>
+
+            <h1>
+                Seu paredão merece
+                <span>o melhor repertório!</span>
+            </h1>
+
+            <p>
+                Encontre repertórios atualizados, escolha o seu
+                favorito e compre sem sair de casa.
+            </p>
+
+            <a href="#repertorios" class="btn-hero">
+                ENCONTRAR MEU REPERTÓRIO
+            </a>
+
+            <div class="hero-benefits">
+                <span>✓ Compra online</span>
+                <span>✓ PIX ou cartão</span>
+                <span>✓ Acesso por e-mail</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- BENEFÍCIOS -->
+    <section class="beneficios">
+
+        <div class="beneficio">
+            <span class="beneficio-icon">🎧</span>
+            <div>
+                <b>Repertórios selecionados</b>
+                <small>Conteúdo para seu paredão.</small>
+            </div>
+        </div>
+
+        <div class="beneficio">
+            <span class="beneficio-icon">🔒</span>
+            <div>
+                <b>Compra online</b>
+                <small>Pagamento por PIX ou cartão.</small>
+            </div>
+        </div>
+
+        <div class="beneficio">
+            <span class="beneficio-icon">📩</span>
+            <div>
+                <b>Receba por e-mail</b>
+                <small>Acesso conforme as instruções da compra.</small>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- PRODUTOS -->
+    <section id="repertorios" class="produtos-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-tag">ESCOLHA O SEU</span>
+                <h2>Repertórios disponíveis</h2>
+                <p>
+                    Confira nossas opções e encontre o repertório
+                    ideal para você.
+                </p>
+            </div>
+        </div>
+
+        <div id="lista" class="grid">
+            <p class="mut">Carregando repertórios...</p>
+        </div>
+
+    </section>
+
+
+    <!-- CHAMADA FINAL -->
+    <section class="chamada-final">
+        <h2>O próximo repertório do seu paredão está aqui!</h2>
+        <p>
+            Escolha, compre online e receba as instruções de acesso
+            por e-mail.
+        </p>
+
+        <a href="#repertorios" class="btn">
+            VER REPERTÓRIOS
+        </a>
+    </section>
+
+</main>
+
+
+<footer>
+    <div class="footer-brand">
+        <b>DIVULGA CDS</b>
+        <span>A qualidade dos paredões</span>
+    </div>
+
+    <p>
+        Mortugaba - BA
+    </p>
+
+    <div class="footer-links">
+        <a href="https://www.instagram.com/divulga_cds02/" target="_blank" rel="noopener">
+            Instagram
+        </a>
+
+        <a href="https://wa.me/5577992059362" target="_blank" rel="noopener">
+            WhatsApp
+        </a>
+    </div>
+
+    <small>© 2026 Divulga CDs. Todos os direitos reservados.</small>
+</footer>
+
+
+<script>
+fetch('/api/produtos')
+.then(r => {
+    if (!r.ok) throw new Error('Erro na API');
+    return r.json();
+})
+.then(ps => {
+
+    const box = $('#lista');
+    box.textContent = '';
+
+    if (!ps.length) {
+        box.append(
+            el('p', {
+                class: 'mut',
+                textContent: 'Nenhum repertório disponível no momento.'
+            })
+        );
+        return;
+    }
+
+    ps.forEach(p => {
+
+        box.append(
+            el('div', { class: 'card' },
+
+                el('div', {
+                    class: 'produto-tag',
+                    textContent: 'REPERTÓRIO DIGITAL'
+                }),
+
+                el('h3', {
+                    textContent: p.titulo
+                }),
+
+                el('p', {
+                    class: 'mut',
+                    textContent: p.descricao
+                }),
+
+                el('div', {
+                    class: 'preco',
+                    textContent: money(p.preco_centavos)
+                }),
+
+                el('a', {
+                    class: 'btn',
+                    href: '/produto.html?id=' + encodeURIComponent(p.id),
+                    textContent: 'VER REPERTÓRIO E COMPRAR'
+                })
+            )
+        );
+
+    });
+
+})
+.catch(() => {
+    $('#lista').textContent =
+        'Não foi possível carregar os repertórios. Tente novamente.';
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+name = "divulga-cds"
+main = "src/worker.py"
+compatibility_date = "2026-12-09"
+compatibility_flags = ["python_workers"]
+
+[vars]
+SITE_URL = "http://localhost:8787"          # em producao: https://seudominio.com.br
+MAIL_FROM = "Divulga CDs <onboarding@resend.dev>"  # em producao: um e-mail do seu dominio verificado no Resend
+ADMIN_EMAIL = "seuemail@gmail.com"          # recebe o aviso de cada venda
+
+[assets]
+directory = "./public/"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "divulga-cds"
+database_id = "COLE_O_ID_AQUI"              # so necessario na publicacao

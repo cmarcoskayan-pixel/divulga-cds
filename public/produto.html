@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><script src="/app.js"></script><title>Repertório - Divulga CDs</title></head><body><header><a href="/" style="display:flex;align-items:center;gap:14px"><img src="/logo.png" alt="Divulga CDs"><span><b>DIVULGA CDS</b><small>A qualidade dos paredões</small></span></a></header>
+<main style="max-width:560px"><div id="box"><p class="mut">Carregando...</p></div></main><footer>Divulga CDs · Mortugaba-BA · <a href="https://www.instagram.com/divulga_cds02/">@divulga_cds02</a> · <a href="https://wa.me/5577992059362">WhatsApp</a></footer>
+<script>
+const id=new URLSearchParams(location.search).get('id');
+fetch('/api/produtos/'+encodeURIComponent(id)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(p=>{
+  document.title=p.titulo+' - Divulga CDs';
+  const email=el('input',{type:'email',placeholder:'Seu e-mail (o mesmo da sua conta Google)',autocomplete:'email'});
+  const msg=el('p',{class:'erro'});
+  const btn=el('button',{class:'btn',textContent:'Comprar agora'});
+  btn.onclick=async()=>{
+    msg.textContent='';btn.disabled=true;btn.textContent='Aguarde...';
+    try{
+      const r=await fetch('/api/comprar',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({produto_id:p.id,email:email.value})});
+      const d=await r.json();
+      if(!r.ok)throw new Error(d.detail||'Erro');
+      location.href=d.url;
+    }catch(e){msg.textContent=e.message;btn.disabled=false;btn.textContent='Comprar agora';}
+  };
+  const box=$('#box');box.textContent='';
+  box.append(el('h1',{textContent:p.titulo}),
+    el('p',{textContent:p.descricao,style:'white-space:pre-line'}),
+    el('div',{class:'preco',textContent:money(p.preco_centavos)}),
+    p.previa_url?el('p',{},el('a',{href:p.previa_url,target:'_blank',rel:'noopener',textContent:'Ouvir prévia'})):'',
+    el('div',{class:'aviso',textContent:'Depois do pagamento, a pasta do Google Drive é compartilhada com o e-mail informado e você recebe o aviso por e-mail. Use um e-mail com conta Google.'}),
+    email,el('br'),el('br'),btn,msg);
+}).catch(()=>$('#box').textContent='Repertório não encontrado.');
+</script></body></html>

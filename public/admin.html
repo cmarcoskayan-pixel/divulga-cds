@@ -1,0 +1,41 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><script src="/app.js"></script><title>Painel - Divulga CDs</title></head><body><header><a href="/" style="display:flex;align-items:center;gap:14px"><img src="/logo.png" alt="Divulga CDs"><span><b>DIVULGA CDS</b><small>A qualidade dos paredões</small></span></a></header>
+<main><h1>Painel</h1>
+<h2>Pedidos</h2><div class="scroll"><table id="ped"></table></div>
+<h2>Repertórios</h2><div class="scroll"><table id="pro"></table></div>
+<h2 id="ftit">Novo repertório</h2>
+<div class="card"><input id="t" placeholder="Título"><textarea id="d" rows="3" placeholder="Descrição"></textarea>
+<input id="p" placeholder="Preço em reais (ex: 25,00)"><input id="u" placeholder="Link da pasta no Google Drive">
+<input id="v" placeholder="Link da prévia (opcional)"><label><input type="checkbox" id="a" checked style="width:auto"> Ativo na loja</label>
+<button class="btn" id="salvar">Salvar</button><button class="btn sec" id="novo">Limpar / novo</button><p id="m" class="erro"></p></div></main>
+<script>
+let edit=null;
+const api=async(u,o)=>{const r=await fetch(u,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||'Erro');return d};
+const J=(m,b)=>({method:m,headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const th=(...c)=>el('tr',{},c.map(x=>el('th',{textContent:x})));
+const td=(...c)=>el('tr',{},c.map(x=>el('td',{},x)));
+async function pedidos(){
+  const ps=await api('/api/admin/pedidos'),t=$('#ped');t.textContent='';t.append(th('#','Cliente','Repertório','Valor','Status','Ação'));
+  ps.forEach(p=>{
+    const b=p.status==='pago'?el('button',{class:'btn',textContent:'Liberar',onclick:async()=>{
+      if(!confirm('Você já compartilhou a pasta com '+p.email+'?'))return;
+      try{await api('/api/admin/pedidos/'+p.id+'/liberar',{method:'POST'});pedidos()}catch(e){alert(e.message)}}}):'';
+    t.append(td(String(p.id),p.email,p.titulo,money(p.valor_centavos),el('span',{class:'tag '+p.status,textContent:p.status}),b));
+  });
+}
+let prods=[];
+async function produtos(){
+  prods=await api('/api/admin/produtos');const t=$('#pro');t.textContent='';t.append(th('#','Título','Preço','Ativo',''));
+  prods.forEach(p=>t.append(td(String(p.id),p.titulo,money(p.preco_centavos),p.ativo?'sim':'não',
+    el('button',{class:'btn sec',textContent:'Editar',onclick:()=>carregar(p)}))));
+}
+function carregar(p){edit=p?p.id:null;$('#ftit').textContent=p?'Editar #'+p.id:'Novo repertório';
+  $('#t').value=p?p.titulo:'';$('#d').value=p?p.descricao:'';$('#p').value=p?(p.preco_centavos/100).toFixed(2).replace('.',','):'';
+  $('#u').value=p?p.drive_url:'';$('#v').value=p?p.previa_url:'';$('#a').checked=p?!!p.ativo:true;$('#m').textContent='';scrollTo(0,document.body.scrollHeight)}
+$('#novo').onclick=()=>carregar(null);
+$('#salvar').onclick=async()=>{
+  const body={titulo:$('#t').value,descricao:$('#d').value,preco_centavos:Math.round(parseFloat($('#p').value.replace(',','.'))*100)||0,
+    drive_url:$('#u').value,previa_url:$('#v').value,ativo:$('#a').checked?1:0};
+  try{await api(edit?'/api/admin/produtos/'+edit:'/api/admin/produtos',J(edit?'PUT':'POST',body));carregar(null);produtos()}
+  catch(e){$('#m').textContent=e.message}};
+pedidos();produtos();
+</script></body></html>
