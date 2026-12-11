@@ -1,18 +1,21 @@
 /* DIVULGA CDS - IDENTIDADE VISUAL */
 
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
 :root {
-    --bg: #070910;
-    --bg2: #0b1020;
-    --card: #101729;
-    --card-hover: #151f35;
-    --azul: #2457ff;
-    --azul2: #4778ff;
-    --azul-glow: rgba(36,87,255,.25);
+    --bg: #03050b;
+    --bg2: #070b16;
+    --card: #0a1022;
+    --card-hover: #0d1630;
+    --azul: #1456ff;
+    --azul2: #2f6bff;
+    --azul-glow: rgba(20,86,255,.35);
     --tx: #fff;
-    --mut: #929db5;
-    --bd: rgba(115,145,210,.16);
+    --mut: #8a94ab;
+    --bd: rgba(255,255,255,.08);
     --radius: 16px;
     --transition: .25s ease;
+    --display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
 }
 
 * {
@@ -29,9 +32,10 @@ body {
     min-height: 100vh;
     background: var(--bg);
     color: var(--tx);
-    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-family: Manrope, Inter, "Segoe UI", Arial, sans-serif;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
 }
 
 a {
@@ -52,16 +56,33 @@ textarea {
 
 /* CABECALHO */
 
+.topbar {
+    padding: 7px 12px;
+    background: var(--azul);
+    color: #fff;
+    text-align: center;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.topbar span + span::before {
+    content: "|";
+    margin: 0 12px;
+    opacity: .5;
+}
+
 header {
-    min-height: 86px;
-    padding: 12px max(5%, calc((100% - 1250px) / 2));
+    min-height: 72px;
+    padding: 10px max(5%, calc((100% - 1250px) / 2));
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    background: rgba(5,7,13,.96);
+    background: rgba(3,5,11,.92);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--bd);
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 10;
 }
 
@@ -72,32 +93,39 @@ header {
 }
 
 header img {
-    height: 60px;
+    height: 46px;
     width: auto;
     object-fit: contain;
 }
 
 header b {
     display: block;
-    font-size: 1.15rem;
-    font-weight: 900;
-    letter-spacing: 1.2px;
+    font-family: var(--display);
+    font-size: 1.35rem;
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: .3px;
+    line-height: 1.1;
 }
 
 header small {
     display: block;
-    color: var(--azul2);
-    font-size: .75rem;
+    color: var(--mut);
+    font-size: .62rem;
     font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
 }
 
 .header-link {
     padding: 10px 20px;
-    border: 1px solid var(--bd);
+    background: var(--azul);
+    border: 1px solid var(--azul);
     border-radius: 8px;
     color: #fff;
     font-size: .85rem;
-    font-weight: 700;
+    font-weight: 800;
+    box-shadow: 0 4px 20px var(--azul-glow);
     transition: var(--transition);
 }
 
@@ -120,6 +148,11 @@ h3 {
     line-height: 1.2;
 }
 
+h2 {
+    font-family: var(--display);
+    text-transform: uppercase;
+}
+
 .mut {
     color: var(--mut);
 }
@@ -127,29 +160,118 @@ h3 {
 /* BANNER */
 
 .hero {
-    min-height: 390px;
-    margin-top: 30px;
-    padding: 65px 60px;
+    min-height: 520px;
+    margin-top: 0;
+    padding: 70px 0;
     display: flex;
     align-items: center;
     position: relative;
-    overflow: hidden;
-    border: 1px solid rgba(65,110,255,.2);
-    border-radius: 22px;
-    background: radial-gradient(ellipse at 85% 50%, rgba(36,87,255,.24), transparent 48%), linear-gradient(115deg, #101a32, #080d1a 75%);
+    overflow: visible;
+    background: none;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 -50vw;
+    z-index: 0;
+    background: radial-gradient(ellipse at 78% 50%, rgba(20,86,255,.28), transparent 55%);
+    pointer-events: none;
 }
 
 .hero::after {
     content: "";
     position: absolute;
-    width: 320px;
-    height: 320px;
-    right: 7%;
-    top: 35px;
-    border: 1px solid rgba(80,125,255,.13);
+    width: 260px;
+    height: 260px;
+    right: 14%;
+    top: 50%;
+    transform: translateY(-50%);
     border-radius: 50%;
-    box-shadow: 0 0 0 35px rgba(80,125,255,.035), 0 0 0 70px rgba(80,125,255,.025);
+    background: radial-gradient(circle, rgba(47,107,255,.5), rgba(20,86,255,.08) 65%, transparent 70%);
+    box-shadow: 0 0 80px rgba(20,86,255,.35);
     pointer-events: none;
+}
+
+.stats {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    padding: 26px max(5%, calc((100% - 1250px) / 2));
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--bg2);
+    border-top: 1px solid var(--bd);
+    border-bottom: 1px solid var(--bd);
+}
+
+.stats div {
+    padding: 0 20px;
+    border-left: 1px solid var(--bd);
+}
+
+.stats div:first-child {
+    padding-left: 0;
+    border-left: 0;
+}
+
+.stats b {
+    display: block;
+    font-family: var(--display);
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.stats small {
+    color: var(--mut);
+    font-size: .7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* ABERTURA (video) */
+
+#abertura {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    transition: opacity .5s ease;
+}
+
+#abertura.fim {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#abertura video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#abertura button {
+    position: absolute;
+    bottom: 24px;
+    padding: 10px 18px;
+    background: rgba(0,0,0,.6);
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 99px;
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#abertura .pular {
+    right: 24px;
+}
+
+#abertura .som {
+    left: 24px;
 }
 
 .hero-content {
@@ -168,10 +290,13 @@ h3 {
 
 .hero h1 {
     margin: 20px 0;
-    font-size: clamp(2.2rem, 5vw, 3.7rem);
-    font-weight: 900;
-    letter-spacing: -1.8px;
-    line-height: 1.1;
+    font-family: var(--display);
+    font-size: clamp(3.2rem, 8vw, 6.2rem);
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: .95;
+    text-transform: uppercase;
 }
 
 .hero h1 span {
@@ -189,7 +314,7 @@ h3 {
 .btn-hero {
     display: inline-block;
     padding: 15px 27px;
-    background: linear-gradient(110deg, #2457ff, #4778ff);
+    background: var(--azul);
     border-radius: 9px;
     color: #fff;
     font-size: .85rem;
@@ -262,9 +387,9 @@ h3 {
 
 .section-heading h2 {
     margin: 9px 0;
-    font-size: clamp(1.6rem, 3vw, 2.1rem);
-    font-weight: 850;
-    letter-spacing: -.7px;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 800;
+    letter-spacing: 0;
 }
 
 .section-heading p {
@@ -286,7 +411,7 @@ h3 {
     align-items: flex-start;
     gap: 13px;
     padding: 25px;
-    background: linear-gradient(145deg, #131d32, #0c1221);
+    background: linear-gradient(160deg, #0f1c4a, #070c1c 70%);
     border: 1px solid var(--bd);
     border-radius: var(--radius);
     position: relative;
@@ -308,8 +433,8 @@ h3 {
 .card:hover {
     transform: translateY(-6px);
     background: var(--card-hover);
-    border-color: rgba(71,120,255,.55);
-    box-shadow: 0 15px 40px rgba(0,0,0,.28);
+    border-color: var(--azul);
+    box-shadow: 0 0 0 1px var(--azul), 0 15px 40px rgba(20,86,255,.25);
 }
 
 .produto-tag {
@@ -325,9 +450,8 @@ h3 {
 }
 
 .card h3 {
-    font-size: 1.08rem;
-    font-weight: 800;
-    letter-spacing: -.2px;
+    font-size: 1.15rem;
+    font-weight: 700;
 }
 
 .card .mut {
@@ -338,10 +462,11 @@ h3 {
 .preco {
     margin-top: auto;
     padding-top: 8px;
-    color: #7fa0ff;
-    font-size: 1.75rem;
-    font-weight: 900;
-    letter-spacing: -.6px;
+    color: #fff;
+    font-family: var(--display);
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.1;
 }
 
 .card .btn {
@@ -354,7 +479,7 @@ h3 {
 .btn {
     display: inline-block;
     padding: 13px 18px;
-    background: linear-gradient(110deg, #2457ff, #386aff);
+    background: var(--azul);
     border: 1px solid transparent;
     border-radius: 8px;
     color: #fff;
@@ -622,7 +747,7 @@ footer small {
 
     .hero {
         min-height: 0;
-        padding: 44px 28px;
+        padding: 44px 0;
     }
 
     .hero::after {
@@ -654,11 +779,15 @@ footer small {
     }
 
     .hero {
-        padding: 34px 22px;
+        padding: 34px 0;
     }
 
-    .hero h1 {
-        letter-spacing: -1px;
+    .stats b {
+        font-size: 1.8rem;
+    }
+
+    .topbar span:nth-child(n+2) {
+        display: none;
     }
 
     .hero-benefits {

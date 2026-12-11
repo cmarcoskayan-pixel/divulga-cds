@@ -11,8 +11,8 @@ Edite o `.dev.vars` com: token de TESTE do Mercado Pago, chave do Resend e a sen
 
 ## 2) Criar o banco local e rodar
 ```
-npx wrangler d1 execute divulga-cds --local --file=schema.sql
-npx wrangler d1 execute divulga-cds --local --file=seed.sql
+npx wrangler d1 execute divulga-cds --local --file=db/schema.sql
+npx wrangler d1 execute divulga-cds --local --file=db/seed.sql
 uv run pywrangler dev
 ```
 Loja: http://localhost:8787  |  Painel: http://localhost:8787/admin (qualquer usuario + ADMIN_PASSWORD)
@@ -26,7 +26,7 @@ Use contas/cartoes de teste do Mercado Pago (painel de desenvolvedores).
 ```
 npx wrangler login
 npx wrangler d1 create divulga-cds          # copie o database_id para o wrangler.toml
-npx wrangler d1 execute divulga-cds --remote --file=schema.sql
+npx wrangler d1 execute divulga-cds --remote --file=db/schema.sql
 npx wrangler secret put MP_ACCESS_TOKEN     # token de PRODUCAO
 npx wrangler secret put RESEND_API_KEY
 npx wrangler secret put ADMIN_PASSWORD
@@ -45,4 +45,4 @@ voce compartilha a pasta do Drive com o e-mail do cliente -> clica "Liberar" no 
 2. Use o token de PRODUÇÃO do Mercado Pago (não o `TEST-`) e, no painel do Mercado Pago, confira se o webhook aponta para `https://seudominio/api/webhook/mercadopago`.
 3. Verifique o domínio no Resend e ajuste `MAIL_FROM`.
 4. Faça uma compra de teste ponta a ponta: pagar -> e-mail de venda -> "Liberar" no /admin -> e-mail de acesso.
-5. No /admin, cadastre os repertórios reais com o link da pasta do Drive e apague/desative os exemplos do `seed.sql`.
+5. No /admin, cadastre os repertórios reais com o link da pasta do Drive e apague/desative os exemplos do `db/seed.sql`.
