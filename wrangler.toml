@@ -13,6 +13,9 @@ directory = "./public/"
 binding = "ASSETS"
 run_worker_first = true
 
+[[kv_namespaces]]
+binding = "KV"                              # guarda o video de destaque enviado pelo painel
+
 [[d1_databases]]
 binding = "DB"
 database_name = "divulga-cds"

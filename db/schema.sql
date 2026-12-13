@@ -28,3 +28,14 @@ CREATE TABLE IF NOT EXISTS pagamentos (
   valor_centavos INTEGER NOT NULL,
   criado_em TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS config (
+  chave TEXT PRIMARY KEY,
+  valor TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS eventos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tipo TEXT NOT NULL,               -- home | video | produto | compra
+  produto_id INTEGER,
+  criado_em TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_eventos_tipo_data ON eventos(tipo, criado_em);

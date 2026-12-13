@@ -1,9 +1,18 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/css/style.css"><script src="/js/app.js"></script><title>Painel - Divulga CDs</title></head><body><header><a href="/" style="display:flex;align-items:center;gap:14px"><img src="/logo.png" alt="Divulga CDs"><span><b>DIVULGA CDS</b><small>A qualidade dos paredões</small></span></a></header>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/css/style.css"><script src="/js/app.js"></script><title>Painel - Divulga CDs</title></head><body><header><a href="/" style="display:flex;align-items:center;gap:14px"><img src="/logo-divulgacds.jpeg" alt="Divulga CDs"><span><b>DIVULGA CDS</b><small>A qualidade dos paredões</small></span></a></header>
 <main><h1>Painel</h1>
-<h2>Pedidos</h2><div class="scroll"><table id="ped"></table></div>
-<h2>Repertórios</h2><div class="scroll"><table id="pro"></table></div>
+<h2>Relatório</h2><div id="kpis" class="kpis"></div>
+<div class="scroll"><table id="rel" class="resp"></table></div><div class="scroll"><table id="dias" class="resp"></table></div>
+<h2>Vídeo da página inicial</h2>
+<div class="card admin-form"><video id="vprev" controls muted loop playsinline style="max-width:240px;border-radius:12px"></video>
+<input type="file" id="vfile" accept="video/mp4,video/webm,video/quicktime">
+<button class="btn" id="venviar">Enviar novo vídeo</button><button class="btn sec" id="vpadrao">Voltar ao vídeo padrão</button><p id="vm" class="erro"></p></div>
+<h2>Links e contato</h2>
+<div class="card admin-form"><input id="cig" placeholder="Link do Instagram"><input id="czap" placeholder="WhatsApp com DDD (ex: 5577992059362)">
+<input id="csm" placeholder="Link do Sua Música"><button class="btn" id="csalvar">Salvar links</button><p id="cm" class="erro"></p></div>
+<h2>Pedidos</h2><div class="scroll"><table id="ped" class="resp"></table></div>
+<h2>Repertórios</h2><div class="scroll"><table id="pro" class="resp"></table></div>
 <h2 id="ftit">Novo repertório</h2>
-<div class="card"><input id="t" placeholder="Título"><textarea id="d" rows="3" placeholder="Descrição"></textarea>
+<div class="card admin-form"><input id="t" placeholder="Título"><textarea id="d" rows="3" placeholder="Descrição"></textarea>
 <input id="p" placeholder="Preço em reais (ex: 25,00)"><input id="u" placeholder="Link da pasta no Google Drive">
 <input id="v" placeholder="Link da prévia (opcional)"><label><input type="checkbox" id="a" checked style="width:auto"> Ativo na loja</label>
 <button class="btn" id="salvar">Salvar</button><button class="btn sec" id="novo">Limpar / novo</button><p id="m" class="erro"></p></div></main>
@@ -11,8 +20,11 @@
 let edit=null;
 const api=async(u,o)=>{const r=await fetch(u,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||'Erro');return d};
 const J=(m,b)=>({method:m,headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
-const th=(...c)=>el('tr',{},c.map(x=>el('th',{textContent:x})));
+const th=(...c)=>el('tr',{class:'cab'},c.map(x=>el('th',{textContent:x})));
 const td=(...c)=>el('tr',{},c.map(x=>el('td',{},x)));
+// copia os titulos das colunas para cada celula (usados no layout de celular)
+function rotular(t){const h=[...t.querySelectorAll('th')].map(x=>x.textContent);
+  t.querySelectorAll('tr:not(.cab)').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=h[i]||''))}
 async function pedidos(){
   const ps=await api('/api/admin/pedidos'),t=$('#ped');t.textContent='';t.append(th('#','Cliente','Repertório','Valor','Status','Ação'));
   ps.forEach(p=>{
@@ -20,13 +32,13 @@ async function pedidos(){
       if(!confirm('Você já compartilhou a pasta com '+p.email+'?'))return;
       try{await api('/api/admin/pedidos/'+p.id+'/liberar',{method:'POST'});pedidos()}catch(e){alert(e.message)}}}):'';
     t.append(td(String(p.id),p.email,p.titulo,money(p.valor_centavos),el('span',{class:'tag '+p.status,textContent:p.status}),b));
-  });
+  });rotular(t);
 }
 let prods=[];
 async function produtos(){
   prods=await api('/api/admin/produtos');const t=$('#pro');t.textContent='';t.append(th('#','Título','Preço','Ativo',''));
   prods.forEach(p=>t.append(td(String(p.id),p.titulo,money(p.preco_centavos),p.ativo?'sim':'não',
-    el('button',{class:'btn sec',textContent:'Editar',onclick:()=>carregar(p)}))));
+    el('button',{class:'btn sec',textContent:'Editar',onclick:()=>carregar(p)}))));rotular(t);
 }
 function carregar(p){edit=p?p.id:null;$('#ftit').textContent=p?'Editar #'+p.id:'Novo repertório';
   $('#t').value=p?p.titulo:'';$('#d').value=p?p.descricao:'';$('#p').value=p?(p.preco_centavos/100).toFixed(2).replace('.',','):'';
@@ -37,5 +49,37 @@ $('#salvar').onclick=async()=>{
     drive_url:$('#u').value,previa_url:$('#v').value,ativo:$('#a').checked?1:0};
   try{await api(edit?'/api/admin/produtos/'+edit:'/api/admin/produtos',J(edit?'PUT':'POST',body));carregar(null);produtos()}
   catch(e){$('#m').textContent=e.message}};
-pedidos();produtos();
+pedidos();produtos();relatorio();config();
+async function relatorio(){
+  const r=await api('/api/admin/relatorio'),p=r.periodos,box=$('#kpis');box.textContent='';
+  const n=(per,t)=>String((p[per]||{})[t]||0);
+  const v={};r.vendas.forEach(x=>v[x.status]=x);
+  const pagos=(v.pago?v.pago.n:0)+(v.liberado?v.liberado.n:0),fat=(v.pago?v.pago.total:0)+(v.liberado?v.liberado.total:0);
+  const kpi=(t,x)=>el('div',{class:'kpi'},el('b',{textContent:x}),el('small',{textContent:t}));
+  box.append(kpi('Visitas hoje',n('hoje','home')),kpi('Visitas 7 dias',n('7d','home')),kpi('Visitas 30 dias',n('30d','home')),
+    kpi('Visitas total',n('total','home')),kpi('Views do vídeo',n('total','video')),kpi('Vendas',String(pagos)),
+    kpi('Faturamento',money(fat)),kpi('Aguardando pagamento',String(v.pendente?v.pendente.n:0)),kpi('Aguardando liberação',String(v.pago?v.pago.n:0)));
+  const t=$('#rel');t.textContent='';t.append(th('Repertório','Visualizações','Cliques em comprar','Vendas','Faturamento'));
+  r.por_produto.forEach(x=>t.append(td(x.titulo,String(x.visualizacoes),String(x.compras_iniciadas),String(x.vendas),money(x.faturamento))));rotular(t);
+  const d=$('#dias');d.textContent='';d.append(th('Dia','Visitas na home (14 dias)'));
+  r.por_dia.slice().reverse().forEach(x=>d.append(td(x.dia.split('-').reverse().join('/'),String(x.n))));rotular(d);
+}
+async function config(){
+  const c=await api('/api/admin/config');$('#cig').value=c.instagram_url;$('#czap').value=c.whatsapp;$('#csm').value=c.suamusica_url;
+  const cfg=await fetch('/api/config').then(r=>r.json());$('#vprev').src=cfg.video_url;
+}
+$('#csalvar').onclick=async()=>{
+  try{await api('/api/admin/config',J('PUT',{instagram_url:$('#cig').value,whatsapp:$('#czap').value,suamusica_url:$('#csm').value}));$('#cm').textContent='Salvo!'}
+  catch(e){$('#cm').textContent=e.message}};
+$('#venviar').onclick=async()=>{
+  const f=$('#vfile').files[0],m=$('#vm');
+  if(!f){m.textContent='Escolha um arquivo de vídeo.';return}
+  if(f.size>25*1024*1024){m.textContent='O vídeo precisa ter no máximo 25 MB.';return}
+  m.textContent='Enviando...';
+  try{await api('/api/admin/video',{method:'POST',headers:{'Content-Type':f.type},body:f});m.textContent='Vídeo atualizado!';config()}
+  catch(e){m.textContent=e.message}};
+$('#vpadrao').onclick=async()=>{
+  if(!confirm('Voltar ao vídeo padrão do site?'))return;
+  try{await api('/api/admin/video',{method:'DELETE'});$('#vm').textContent='Vídeo padrão restaurado.';config()}
+  catch(e){$('#vm').textContent=e.message}};
 </script></body></html>

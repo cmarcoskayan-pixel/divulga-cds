@@ -16,6 +16,23 @@ npx wrangler d1 execute divulga-cds --local --file=db/seed.sql
 uv run pywrangler dev
 ```
 Loja: http://localhost:8787  |  Painel: http://localhost:8787/admin (qualquer usuario + ADMIN_PASSWORD)
+No painel voce acompanha relatorios (visitas, views, vendas), troca o video da pagina inicial (ate 25 MB, guardado no KV local em `.wrangler/`) e edita Instagram/WhatsApp/Sua Musica.
+Ao atualizar o projeto, rode de novo o `schema.sql` (e idempotente) para criar as tabelas novas.
+
+### Telas e credenciais
+| Tela | URL local | Acesso |
+|---|---|---|
+| Loja (home com video) | http://localhost:8787/ | publico |
+| Repertorio | http://localhost:8787/produto.html?id=1 | publico |
+| Obrigado (pos-pagamento) | http://localhost:8787/obrigado.html | publico |
+| Painel admin | http://localhost:8787/admin | login (abaixo) |
+
+Login do painel (autenticacao basica do navegador):
+- **Usuario:** qualquer um (e ignorado), por exemplo `admin`.
+- **Senha:** o valor de `ADMIN_PASSWORD` no seu `.dev.vars` (o modelo `.dev.vars.example` traz `troque-esta-senha`; troque por uma senha propria).
+- Em producao a senha vem de `npx wrangler secret put ADMIN_PASSWORD`.
+
+O painel e responsivo: no celular as tabelas viram cartoes e os formularios ocupam a largura toda. Para testar no celular na mesma rede, abra `http://IP-DO-SEU-PC:8787/admin` (rode `uv run pywrangler dev --ip 0.0.0.0` se necessario).
 
 ## 3) Testar o pagamento
 O Mercado Pago so avisa o webhook em URL https publica. Para testar tudo:

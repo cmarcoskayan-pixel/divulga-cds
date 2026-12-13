@@ -4,12 +4,14 @@ from workers import asgi
 from core import env, asset
 import loja
 import painel
+import extras
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 Default = asgi.entrypoint(app)
 
 app.include_router(loja.router)
 app.include_router(painel.router)
+app.include_router(extras.router)
 
 
 # ---------- arquivos estáticos (sempre por último) ----------

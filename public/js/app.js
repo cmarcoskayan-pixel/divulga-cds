@@ -7,29 +7,60 @@ function el(tag, props = {}, ...kids) {
   return n;  // textContent/append evitam injeção de HTML
 }
 
-// Abertura: primeiros 10s do video, uma vez por sessao, so na pagina inicial
-(function () {
-  if (location.pathname !== '/' && location.pathname !== '/index.html') return;
-  if (sessionStorage.getItem('abertura-vista')) return;
-  const iniciar = () => {
-    const box = el('div', { id: 'abertura' });
-    const v = el('video', { src: '/abertura.mp4', autoplay: true, muted: true, playsInline: true });
-    v.muted = true;
-    const fechar = () => {
-      sessionStorage.setItem('abertura-vista', '1');
-      box.classList.add('fim');
-      setTimeout(() => box.remove(), 600);
-    };
-    const som = el('button', { class: 'som', textContent: '🔇 Ativar som' });
-    som.onclick = () => { v.muted = !v.muted; som.textContent = v.muted ? '🔇 Ativar som' : '🔊 Desativar som'; };
-    const pular = el('button', { class: 'pular', textContent: 'Pular ›' });
-    pular.onclick = fechar;
-    v.addEventListener('ended', fechar);
-    v.addEventListener('error', fechar);
-    v.addEventListener('timeupdate', () => { if (v.currentTime >= 10) fechar(); });
-    box.append(v, som, pular);
-    document.body.append(box);
-    v.play().catch(() => {});
+// Estatísticas simples para o painel (nunca atrapalha a página)
+function evento(tipo, produto_id) {
+  fetch('/api/evento', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tipo, produto_id: produto_id ?? null }),
+    keepalive: true,
+  }).catch(() => {});
+}
+
+// Links configuráveis no painel (Instagram, WhatsApp, Sua Música) + vídeo de destaque
+const configPronta = fetch('/api/config').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+document.addEventListener('DOMContentLoaded', () => {
+  configPronta.then((cfg) => {
+    if (!cfg) return;
+    const redes = [
+      cfg.instagram_url && ['Instagram', cfg.instagram_url],
+      cfg.whatsapp && ['WhatsApp', 'https://wa.me/' + cfg.whatsapp],
+      cfg.suamusica_url && ['Sua Música', cfg.suamusica_url],
+    ].filter(Boolean);
+    document.querySelectorAll('[data-redes]').forEach((box) => {
+      box.textContent = '';
+      redes.forEach(([nome, url], i) => {
+        if (i && box.dataset.redes === 'inline') box.append(' · ');
+        box.append(el('a', { href: url, target: '_blank', rel: 'noopener', textContent: nome }));
+      });
+    });
+
+    const alvo = $('#video-destaque');
+    if (alvo) montarVideo(alvo, cfg.video_url);
+  });
+  if (location.pathname === '/' || location.pathname === '/index.html') evento('home');
+});
+
+// Vídeo em loop estilo Instagram: toca só quando aparece na tela
+function montarVideo(alvo, src) {
+  const v = el('video', { src, loop: true, muted: true, playsInline: true, preload: 'metadata' });
+  v.muted = true;
+  const som = el('button', { class: 'som', type: 'button', textContent: '🔇' });
+  som.setAttribute('aria-label', 'Ativar som');
+  som.onclick = () => {
+    v.muted = !v.muted;
+    som.textContent = v.muted ? '🔇' : '🔊';
   };
-  document.body ? iniciar() : document.addEventListener('DOMContentLoaded', iniciar);
-})();
+  v.onclick = () => (v.paused ? v.play() : v.pause());
+  alvo.append(v, som);
+
+  let contou = false;
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) {
+      v.play().then(() => { if (!contou) { contou = true; evento('video'); } }).catch(() => {});
+    } else {
+      v.pause();
+    }
+  }, { threshold: 0.6 }).observe(alvo);
+}
